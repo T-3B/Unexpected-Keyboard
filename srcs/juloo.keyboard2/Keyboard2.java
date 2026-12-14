@@ -36,6 +36,10 @@ import juloo.keyboard2.suggestions.Suggestions;
 public class Keyboard2 extends InputMethodService
   implements SharedPreferences.OnSharedPreferenceChangeListener
 {
+  /** The running keyboard service. Used to show the keyboard from outside of
+      the keyboard, see [show_from_anywhere()]. */
+  private static Keyboard2 _current_service = null;
+
   /** The view containing the keyboard and candidates view. */
   private ViewGroup _keyboard_container_view;
   private Keyboard2View _keyboard_layout_view;
@@ -130,7 +134,7 @@ public class Keyboard2 extends InputMethodService
   public void onCreate()
   {
     super.onCreate();
-    SharedPreferences prefs = DirectBootAwarePreferences.get_shared_preferences(this);
+    _current_service = this;    SharedPreferences prefs = DirectBootAwarePreferences.get_shared_preferences(this);
     _handler = new Handler(getMainLooper());
     _foldStateTracker = new FoldStateTracker(this);
     _dictionaries = Dictionaries.instance(this);
@@ -154,7 +158,69 @@ public class Keyboard2 extends InputMethodService
   public void onDestroy() {
     super.onDestroy();
 
+    if (_current_service == this)
+      _current_service = null;
     _foldStateTracker.close();
+  }
+
+  /** Whether the keyboard is currently visible. */
+  public static boolean is_showing()
+  {
+    Keyboard2 k = _current_service;
+    return k != null && k.isInputViewShown();
+  }
+
+  /** Show the keyboard even if the app in the foreground has no text field
+      focused. Many apps never ask for the keyboard: RDP/VNC clients that handle
+      text input themselves, terminals, games. Keys reach these apps as key
+      events, which is what they expect.
+      [requestShowSelf] is the only way for an input method to show itself:
+      [InputMethodManager.showSoftInput] only works from the app that owns the
+      focused text field.
+      Returns [false] when the keyboard service isn't running, which happens
+      when this app isn't the current input method.
+      Don't call this from another process. */
+  public static boolean show_from_anywhere()
+  {
+    Keyboard2 k = _current_service;
+    if (k == null)
+      return false;
+    /* The system forgets that the keyboard was asked for as soon as another
+       client gets the focus, which happens when the quick settings panel is
+       closed. Repeat the request a few times so that the keyboard stays. */
+    k._handler.removeCallbacks(k._retry_show);
+    k._retry_show_count = 0;
+    k.requestShowSelf(InputMethodManager.SHOW_FORCED);
+    k._handler.postDelayed(k._retry_show, 250);
+    return true;
+  }
+
+  private int _retry_show_count = 0;
+  private final Runnable _retry_show = new Runnable()
+  {
+    public void run()
+    {
+      if (_retry_show_count++ >= 8)
+      {
+        _retry_show_count = 0;
+        return;
+      }
+      if (!isInputViewShown())
+        requestShowSelf(InputMethodManager.SHOW_FORCED);
+      _handler.postDelayed(this, 300);
+    }
+  };
+
+  /** Hide the keyboard from outside of the keyboard. */
+  public static boolean hide_from_anywhere()
+  {
+    Keyboard2 k = _current_service;
+    if (k == null)
+      return false;
+    k._handler.removeCallbacks(k._retry_show);
+    k._retry_show_count = 0;
+    k.requestHideSelf(0);
+    return true;
   }
 
   private void create_keyboard_view()
@@ -514,7 +580,8 @@ public class Keyboard2 extends InputMethodService
           break;
 
         case HIDE_SELF:
-          Keyboard2.this.requestHideSelf(0);
+          /* Also cancel the retries of [show_from_anywhere]. */
+          hide_from_anywhere();
           break;
 
         case CHANGE_DICTIONARY:

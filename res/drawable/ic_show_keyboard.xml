@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Show keyboard" quick settings tile icon: a keyboard with an arrow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="#ffffffff">
+  <path android:fillColor="#ffffffff"
+      android:pathData="M3,6h18v9H3zM3,6v9h18V6zM2,5v11h20V5z"/>
+  <path android:fillColor="#ffffffff"
+      android:pathData="M5,17h14v2H5z"/>
+  <path android:fillColor="#ffffffff"
+      android:pathData="M5,8h2v2H5zM8,8h2v2H8zM11,8h2v2h-2zM14,8h2v2h-2zM17,8h2v2h-2zM5,11h2v2H5zM8,11h2v2H8zM11,11h2v2h-2zM14,11h2v2h-2zM17,11h2v2h-2z"/>
+</vector>

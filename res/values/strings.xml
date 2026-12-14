@@ -173,4 +173,11 @@
     <string name="pref_split_layout_never">Never</string>
     <string name="pref_split_layout_landscape">In landscape orientation</string>
     <string name="pref_split_layout_wide">On wide screens</string>
+    <string name="pref_show_keyboard_tile_title">Show the keyboard from anywhere</string>
+    <string name="pref_show_keyboard_tile_summary">Add a quick settings tile that shows the keyboard over apps that don\'t ask for it, like RDP clients, terminals or games</string>
+    <string name="pref_show_keyboard_tile_added">The tile is in the quick settings panel</string>
+    <string name="pref_show_keyboard_tile_manual">Open the quick settings panel, tap the edit button and add the \"Show keyboard\" tile</string>
+    <string name="tile_show_keyboard">Show keyboard</string>
+    <string name="tile_hide_keyboard">Hide keyboard</string>
+    <string name="tile_keyboard_not_running">Select Unexpected Keyboard as the input method first</string>
 </resources>
